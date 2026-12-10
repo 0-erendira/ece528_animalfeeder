@@ -1,0 +1,34 @@
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Machine learning datasets
+dataset/
+raw_datasets/
+
+# Compressed training dataset
+animal_dataset.zip
+
+# Trained model weights
+*.pt
+*.onnx
+
+# YOLO training results
+runs/
+
+# Experimental media
+images/
+videos/
+
+# VS Code local settings
+.vscode/
+
+# Environment variables and credentials
+.env
+
+# Windows system files
+Thumbs.db
+Desktop.ini
