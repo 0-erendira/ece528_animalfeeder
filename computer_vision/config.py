@@ -57,7 +57,7 @@ LOG_DIR = ROOT / "logs"
 
 LOG_FILE = LOG_DIR / "feeding_events.csv"
 
-SYSTEM_MODE = "simulation"
+SYSTEM_MODE = "mock_serial"
 
 # Serial communication settings
 SERIAL_PORT = "loop://"
