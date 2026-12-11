@@ -7,3 +7,11 @@ timestamp,event,animal,confidence,servo_id,mode,details
 2026-12-10T17:34:45.045-08:00,SERVO_START,squirrel,0.7948,2,simulation,Simulated rotation for 2.0s
 2026-12-10T17:34:47.285-08:00,SERVO_STOP,squirrel,,2,simulation,Dispensing timer expired
 2026-12-10T17:35:23.044-08:00,SHUTDOWN,,,,simulation,"{1: 0, 2: 2}"
+2026-12-10T18:03:52.655-08:00,CONNECTION_OK,,,,mock_serial,Mock MSP432 responded to PING
+2026-12-10T18:04:10.198-08:00,STARTUP,,,,mock_serial,Mock serial simulation started
+2026-12-10T18:05:02.793-08:00,FEED_REQUEST,squirrel,0.6825,2,mock_serial,Animal presence confirmed
+2026-12-10T18:05:02.799-08:00,COMMAND_SENT,squirrel,0.6825,2,mock_serial,"FEED,2"
+2026-12-10T18:05:02.801-08:00,ACK_RECEIVED,squirrel,,2,mock_serial,Mock MSP432 accepted request
+2026-12-10T18:05:05.322-08:00,DONE_RECEIVED,squirrel,,2,mock_serial,Simulated motor cycle completed
+2026-12-10T18:05:11.007-08:00,STOP_ALL_SENT,,,,mock_serial,Shutdown stop request
+2026-12-10T18:05:11.554-08:00,SHUTDOWN,,,,mock_serial,"{1: 0, 2: 1}"
