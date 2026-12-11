@@ -1,4 +1,3 @@
-
 import sys
 import unittest
 from pathlib import Path
@@ -12,6 +11,14 @@ sys.path.insert(
 
 from feeding_logic import FeedingController
 
+from config import (
+    REQUIRED_FRAMES,
+    ABSENCE_FRAMES,
+    FEEDING_COOLDOWNS,
+    CONFIDENCE_THRESHOLDS,
+    SERVO_MAPPING
+)
+
 
 class TestFeedingController(unittest.TestCase):
 
@@ -21,79 +28,18 @@ class TestFeedingController(unittest.TestCase):
 
         self.turtle = {
             "animal": "turtle",
-            "confidence": 0.95
+            "confidence": 1.0
         }
 
         self.squirrel = {
             "animal": "squirrel",
-            "confidence": 0.92
+            "confidence": 1.0
         }
 
-    # TEST 1: Turtle activates Servo 1
+    # TEST 1: Turtle detection
     def test_turtle_detection(self):
 
-        for frame in range(1, 5):
-            commands = self.controller.update(
-                [self.turtle], now=frame
-            )
-            self.assertEqual(commands, [])
-
-        commands = self.controller.update(
-            [self.turtle], now=5
-        )
-
-        self.assertEqual(len(commands), 1)
-        self.assertEqual(commands[0]["animal"], "turtle")
-        self.assertEqual(commands[0]["servo"], 1)
-
-    # TEST 2: Squirrel activates Servo 2
-    def test_squirrel_detection(self):
-
-        for frame in range(1, 5):
-            commands = self.controller.update(
-                [self.squirrel], now=frame
-            )
-            self.assertEqual(commands, [])
-
-        commands = self.controller.update(
-            [self.squirrel], now=5
-        )
-
-        self.assertEqual(len(commands), 1)
-        self.assertEqual(commands[0]["animal"], "squirrel")
-        self.assertEqual(commands[0]["servo"], 2)
-
-    # TEST 3: Reject low-confidence detections
-    def test_low_confidence(self):
-
-        detection = {
-            "animal": "turtle",
-            "confidence": 0.40
-        }
-
-        for frame in range(1, 11):
-
-            commands = self.controller.update(
-                [detection], now=frame
-            )
-
-            self.assertEqual(commands, [])
-
-    # TEST 4: No animals present
-    def test_empty_frames(self):
-
-        for frame in range(1, 11):
-
-            commands = self.controller.update(
-                [], now=frame
-            )
-
-            self.assertEqual(commands, [])
-
-    # TEST 5: Interrupted animal detection
-    def test_interrupted_detection(self):
-
-        for frame in range(1, 4):
+        for frame in range(1, REQUIRED_FRAMES):
 
             self.assertEqual(
                 self.controller.update(
@@ -102,20 +48,101 @@ class TestFeedingController(unittest.TestCase):
                 []
             )
 
-        # Animal disappears
-        self.controller.update([], now=4)
+        commands = self.controller.update(
+            [self.turtle],
+            now=REQUIRED_FRAMES
+        )
 
-        # Confirmation must start again
-        for frame in range(5, 9):
+        self.assertEqual(len(commands), 1)
+        self.assertEqual(commands[0]["animal"], "turtle")
+        self.assertEqual(
+            commands[0]["servo"],
+            SERVO_MAPPING["turtle"]
+        )
 
-            commands = self.controller.update(
-                [self.turtle], now=frame
+    # TEST 2: Squirrel detection
+    def test_squirrel_detection(self):
+
+        for frame in range(1, REQUIRED_FRAMES):
+
+            self.assertEqual(
+                self.controller.update(
+                    [self.squirrel], now=frame
+                ),
+                []
             )
 
-            self.assertEqual(commands, [])
+        commands = self.controller.update(
+            [self.squirrel],
+            now=REQUIRED_FRAMES
+        )
+
+        self.assertEqual(len(commands), 1)
+        self.assertEqual(commands[0]["animal"], "squirrel")
+        self.assertEqual(
+            commands[0]["servo"],
+            SERVO_MAPPING["squirrel"]
+        )
+
+    # TEST 3: Reject low confidence
+    def test_low_confidence(self):
+
+        detection = {
+            "animal": "turtle",
+            "confidence": CONFIDENCE_THRESHOLDS["turtle"] / 2
+        }
+
+        for frame in range(REQUIRED_FRAMES + 5):
+
+            self.assertEqual(
+                self.controller.update(
+                    [detection], now=frame
+                ),
+                []
+            )
+
+    # TEST 4: Empty frames
+    def test_empty_frames(self):
+
+        for frame in range(REQUIRED_FRAMES + 5):
+
+            self.assertEqual(
+                self.controller.update([], now=frame),
+                []
+            )
+
+    # TEST 5: Interrupted detection
+    def test_interrupted_detection(self):
+
+        now = 0
+
+        for _ in range(REQUIRED_FRAMES - 1):
+
+            self.assertEqual(
+                self.controller.update(
+                    [self.turtle], now=now
+                ),
+                []
+            )
+
+            now += 1
+
+        self.controller.update([], now=now)
+        now += 1
+
+        for _ in range(REQUIRED_FRAMES - 1):
+
+            self.assertEqual(
+                self.controller.update(
+                    [self.turtle], now=now
+                ),
+                []
+            )
+
+            now += 1
 
         commands = self.controller.update(
-            [self.turtle], now=9
+            [self.turtle], now=now
         )
 
         self.assertEqual(len(commands), 1)
@@ -125,43 +152,67 @@ class TestFeedingController(unittest.TestCase):
 
         all_commands = []
 
-        for frame in range(1, 101):
+        duration = (
+            REQUIRED_FRAMES
+            + int(FEEDING_COOLDOWNS["turtle"])
+            + 10
+        )
 
-            commands = self.controller.update(
-                [self.turtle], now=frame
+        for frame in range(duration):
+
+            all_commands.extend(
+                self.controller.update(
+                    [self.turtle], now=frame
+                )
             )
-
-            all_commands.extend(commands)
 
         self.assertEqual(len(all_commands), 1)
 
     # TEST 7: Cooldown enforcement
     def test_cooldown(self):
 
-        # First feeding occurs at time 5
-        for frame in range(1, 6):
+        cooldown = FEEDING_COOLDOWNS["turtle"]
 
-            self.controller.update(
-                [self.turtle], now=frame
-            )
+        self.assertGreater(cooldown, 0)
 
-        # Animal leaves for five frames
-        for frame in range(6, 11):
-
-            self.controller.update([], now=frame)
-
-        # Animal returns before cooldown expires
-        for frame in range(11, 35):
+        for frame in range(REQUIRED_FRAMES):
 
             commands = self.controller.update(
                 [self.turtle], now=frame
             )
 
-            self.assertEqual(commands, [])
+        self.assertEqual(len(commands), 1)
 
-        # Cooldown expires at time 35
+        first_feed = REQUIRED_FRAMES - 1
+
+        step = cooldown / (
+            ABSENCE_FRAMES + REQUIRED_FRAMES + 2
+        )
+
+        now = first_feed
+
+        # Confirm absence
+        for _ in range(ABSENCE_FRAMES):
+
+            now += step
+            self.controller.update([], now=now)
+
+        # Animal returns during cooldown
+        for _ in range(REQUIRED_FRAMES):
+
+            now += step
+
+            self.assertEqual(
+                self.controller.update(
+                    [self.turtle], now=now
+                ),
+                []
+            )
+
+        # Cooldown expires
         commands = self.controller.update(
-            [self.turtle], now=35
+            [self.turtle],
+            now=first_feed + cooldown + 0.001
         )
 
         self.assertEqual(len(commands), 1)
@@ -169,47 +220,54 @@ class TestFeedingController(unittest.TestCase):
     # TEST 8: Animal leaves and returns
     def test_animal_rearming(self):
 
-        for frame in range(1, 6):
+        for frame in range(REQUIRED_FRAMES):
 
             self.controller.update(
                 [self.turtle], now=frame
             )
 
-        # Animal remains absent
-        for frame in range(6, 40):
+        now = REQUIRED_FRAMES
 
-            self.controller.update([], now=frame)
+        for _ in range(ABSENCE_FRAMES):
 
-        # Animal returns after cooldown
-        for frame in range(40, 44):
+            self.controller.update([], now=now)
+            now += 1
 
-            commands = self.controller.update(
-                [self.turtle], now=frame
+        now += FEEDING_COOLDOWNS["turtle"]
+
+        for _ in range(REQUIRED_FRAMES - 1):
+
+            self.assertEqual(
+                self.controller.update(
+                    [self.turtle], now=now
+                ),
+                []
             )
 
-            self.assertEqual(commands, [])
+            now += 1
 
         commands = self.controller.update(
-            [self.turtle], now=44
+            [self.turtle], now=now
         )
 
         self.assertEqual(len(commands), 1)
 
-    # TEST 9: Both animals detected
+    # TEST 9: Both animals
     def test_both_animals(self):
 
-        for frame in range(1, 5):
+        for frame in range(REQUIRED_FRAMES - 1):
 
-            commands = self.controller.update(
-                [self.turtle, self.squirrel],
-                now=frame
+            self.assertEqual(
+                self.controller.update(
+                    [self.turtle, self.squirrel],
+                    now=frame
+                ),
+                []
             )
-
-            self.assertEqual(commands, [])
 
         commands = self.controller.update(
             [self.turtle, self.squirrel],
-            now=5
+            now=REQUIRED_FRAMES - 1
         )
 
         self.assertEqual(len(commands), 2)
@@ -219,7 +277,10 @@ class TestFeedingController(unittest.TestCase):
             for command in commands
         }
 
-        self.assertEqual(servos, {1, 2})
+        self.assertEqual(
+            servos,
+            set(SERVO_MAPPING.values())
+        )
 
 
 if __name__ == "__main__":

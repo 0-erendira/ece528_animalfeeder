@@ -1,0 +1,9 @@
+timestamp,event,animal,confidence,servo_id,mode,details
+2026-12-10T17:33:52.089-08:00,STARTUP,,,,simulation,Animal feeder simulation started
+2026-12-10T17:34:07.334-08:00,FEED_REQUEST,squirrel,0.7586,2,simulation,Animal presence confirmed
+2026-12-10T17:34:07.338-08:00,SERVO_START,squirrel,0.7586,2,simulation,Simulated rotation for 2.0s
+2026-12-10T17:34:09.714-08:00,SERVO_STOP,squirrel,,2,simulation,Dispensing timer expired
+2026-12-10T17:34:45.042-08:00,FEED_REQUEST,squirrel,0.7948,2,simulation,Animal presence confirmed
+2026-12-10T17:34:45.045-08:00,SERVO_START,squirrel,0.7948,2,simulation,Simulated rotation for 2.0s
+2026-12-10T17:34:47.285-08:00,SERVO_STOP,squirrel,,2,simulation,Dispensing timer expired
+2026-12-10T17:35:23.044-08:00,SHUTDOWN,,,,simulation,"{1: 0, 2: 2}"

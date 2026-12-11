@@ -18,7 +18,7 @@ CONFIDENCE_THRESHOLDS = {
 CAMERA_INDEX = 0
 
 # Feeding settings
-REQUIRED_FRAMES = 5
+REQUIRED_FRAMES = 3
 ABSENCE_FRAMES = 5
 
 FEEDING_COOLDOWNS = {
@@ -39,3 +39,22 @@ SERVO_PWM_FREQUENCY = 50
 
 SERVO_STOP_PULSE = 1500
 SERVO_RUN_PULSE = 1700
+
+# Feeding zone settings
+ROI_ENABLED = True
+
+FEEDING_ZONE = {
+    "x_min": 0.10,
+    "y_min": 0.15,
+    "x_max": 0.90,
+    "y_max": 0.95
+}
+
+# Event logging settings
+LOGGING_ENABLED = True
+
+LOG_DIR = ROOT / "logs"
+
+LOG_FILE = LOG_DIR / "feeding_events.csv"
+
+SYSTEM_MODE = "simulation"
