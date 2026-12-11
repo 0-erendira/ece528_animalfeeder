@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 # Project directory
@@ -22,7 +21,6 @@ CAMERA_INDEX = 0
 REQUIRED_FRAMES = 5
 ABSENCE_FRAMES = 5
 
-# Cooldown duration in seconds
 FEEDING_COOLDOWNS = {
     "turtle": 30,
     "squirrel": 30
@@ -33,3 +31,11 @@ SERVO_MAPPING = {
     "turtle": 1,
     "squirrel": 2
 }
+
+# Servo simulation settings
+DISPENSE_DURATION = 2.0
+
+SERVO_PWM_FREQUENCY = 50
+
+SERVO_STOP_PULSE = 1500
+SERVO_RUN_PULSE = 1700
