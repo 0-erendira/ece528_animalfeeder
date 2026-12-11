@@ -1,19 +1,13 @@
-from pathlib import Path
 from ultralytics import YOLO
 import cv2
 import time
-
-ROOT = Path(__file__).resolve().parent.parent
-
-MODEL_PATH = ROOT / "models" / "animal_detector_v1.pt"
-
-CONFIDENCE_THRESHOLDS = {
-    "turtle": 0.85,
-    "squirrel": 0.67
-}
-
-IMAGE_SIZE = 640
-
+from config import (
+    ROOT,
+    MODEL_PATH,
+    IMAGE_SIZE,
+    DEVICE,
+    CONFIDENCE_THRESHOLDS
+)
 
 class AnimalDetector:
 
@@ -26,7 +20,7 @@ class AnimalDetector:
             image,
             conf=min(CONFIDENCE_THRESHOLDS.values()),
             imgsz=IMAGE_SIZE,
-            device="cpu",
+            device=DEVICE,
             verbose=False
         )
 
