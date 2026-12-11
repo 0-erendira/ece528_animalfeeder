@@ -58,3 +58,12 @@ LOG_DIR = ROOT / "logs"
 LOG_FILE = LOG_DIR / "feeding_events.csv"
 
 SYSTEM_MODE = "simulation"
+
+# Serial communication settings
+SERIAL_PORT = "loop://"
+
+SERIAL_BAUD_RATE = 115200
+
+SERIAL_TIMEOUT = 0.1
+
+SERIAL_WRITE_TIMEOUT = 1.0
